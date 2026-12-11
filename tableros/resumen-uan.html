@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Resumen UAN · Adcom</title>
+<link rel="icon" type="image/png" href="../assets/favicon-adcom.png">
+<link rel="apple-touch-icon" href="../assets/ds/logos/apple-touch-icon.png">
+<link rel="stylesheet" href="../assets/ds/fonts.css">
+<link rel="stylesheet" href="../assets/ds/tokens.css">
+<link rel="stylesheet" href="../assets/ds/bundle.css">
+<link rel="stylesheet" href="../assets/ds/adcom-dash.css">
+<link rel="stylesheet" href="tableros-uan.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<link rel="stylesheet" href="../assets/ui-fechas/ui-fechas.css?v=1">
+</head>
+<body class="dash ad-root">
+<div id="loading"><div class="ld-logo"><img src="../assets/ds/logos/adcom-mark.png" alt="Adcom"></div><div class="spinner" aria-hidden="true"></div><div id="ld-msg" role="status">Cargando datos…</div></div>
+<div class="shell">
+<aside class="rail" id="rail" aria-label="Navegación del tablero">
+  <a class="rail-brand" href="../index.html" aria-label="Adcom, inicio"><img src="../assets/ds/logos/adcom-mark.png" alt="Adcom"></a>
+  <div class="rail-client"><small>Cliente</small><strong>Universidad Antonio Nariño</strong></div>
+  <nav class="rail-pages" aria-label="Tableros de UAN"><small>Tableros</small><a href="resumen-uan.html" aria-current="page">Resumen</a><a href="tablero-uan.html" data-pg="p">Pauta</a><a href="semaforo-gestion-uan.html" data-pg="s">Gestión comercial</a></nav>
+  <nav class="rail-nav"><small>En esta página</small>
+    <a href="#sec-kpi">Cómo vamos</a><a href="#sec-embudo">Del lead a la matrícula</a><a href="#sec-gestion">Gestión comercial</a><a href="#sec-nivel">Pregrado y posgrado</a><a href="#sec-fuentes">Pauta y otras fuentes</a><a href="#sec-semana">Semana a semana</a></nav>
+  <div class="rail-foot">Datos cargados: <span id="last-upd-side">—</span><button class="tbtn" onclick="location.reload()">Actualizar datos</button></div>
+</aside>
+<div class="col">
+<header class="topbar"><div class="in">
+  <div class="tb-row"><button class="tbtn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="rail">Menú</button><button class="tbtn menu-btn" id="filtros-btn" aria-expanded="false" aria-controls="filtros-wrap">Filtros</button>
+    <div id="quick" class="fg"></div><span class="f-sep"></span>
+    <div class="fg fecha"><label class="fl" for="f-desde">Desde</label><input type="date" id="f-desde" onchange="onDate()"></div>
+    <div class="fg fecha"><label class="fl" for="f-hasta">Hasta</label><input type="date" id="f-hasta" onchange="onDate()"></div>
+    <span class="last-upd" id="last-upd"></span></div>
+  <div class="tb-row filtros" id="filtros-wrap">
+    <div class="fg"><label class="fl" for="f-nivel">Nivel</label><select id="f-nivel" onchange="render()"><option value="">Pregrado y posgrado</option><option>Pregrado</option><option>Posgrado</option></select></div>
+    <button class="btn-reset" onclick="resetFilters()">Limpiar filtros</button></div>
+</div></header>
+<main class="in">
+<section class="hero" id="sec-kpi"><p class="lead"><span id="rango-note"></span></p></section>
+<div id="kpi-grid"></div>
+<p style="margin:var(--space-4) 0 0"><a class="ver" id="ver-pauta" href="tablero-uan.html">Ver pauta en detalle ›</a></p>
+
+<section class="sec sec-line" id="sec-embudo">
+  <header class="sec-h"><span class="ad-eyebrow">Embudo</span><h2>Del lead a la matrícula.</h2><p class="sec-note">Cuánto cuesta cada paso, contra el costo meta cuando existe.</p></header>
+<div class="card funnel" id="funnel"></div>
+</section>
+
+<section class="sec sec-line" id="sec-gestion">
+  <header class="sec-h"><span class="ad-eyebrow">Gestión comercial</span><h2>Qué tan al día va la gestión.</h2><p class="sec-note" id="gest-note"></p><a class="ver" id="ver-sem" href="semaforo-gestion-uan.html">Ver gestión en detalle ›</a></header>
+<div class="gest" id="gest"></div>
+</section>
+
+<section class="sec sec-line" id="sec-nivel">
+  <header class="sec-h"><span class="ad-eyebrow">Por nivel</span><h2>Pregrado y posgrado, lado a lado.</h2></header>
+<div class="card tcard"><div class="tscroll"><table><thead id="nivel-head"></thead><tbody id="nivel-body"></tbody></table></div></div>
+</section>
+
+<section class="sec sec-line" id="sec-fuentes">
+  <header class="sec-h"><span class="ad-eyebrow">Pauta y otras fuentes</span><h2>Lo que trae la pauta y lo que no.</h2><p class="sec-note">Leads y matrículas del CRM de todas las fuentes. Conversión = matrículas / leads del rango; las matrículas por fecha de pago. Aplican fechas y nivel.</p></header>
+<div class="three-col" id="fuente-cards"></div>
+</section>
+
+<section class="sec sec-line" id="sec-semana">
+  <header class="sec-h"><span class="ad-eyebrow">Evolución</span><h2>Semana a semana.</h2><p class="sec-note">Por semana, de lunes a domingo, dentro del rango elegido.</p></header>
+<div class="charts-3"><div class="card chart-card"><div class="chart-cap"><b>Inversión</b></div><div class="chart-wrap"><canvas id="chart-inv" data-label="Inversión por semana"></canvas></div></div><div class="card chart-card"><div class="chart-cap"><b>Leads CRM</b></div><div class="chart-wrap"><canvas id="chart-lead" data-label="Leads CRM por semana"></canvas></div></div><div class="card chart-card"><div class="chart-cap"><b>Matrículas</b></div><div class="chart-wrap"><canvas id="chart-mat" data-label="Matrículas por semana"></canvas></div></div></div>
+</section>
+
+<footer class="pie"><span>Todo sale de la hoja de datos de UAN. El detalle está en Pauta y en Gestión comercial.</span><span>Adcom · Brand Group</span></footer>
+</main>
+</div>
+</div>
+<script src="../assets/ds/adcom-dash.js"></script>
+<script src="datos-uan.js"></script>
+<script src="resumen-uan.js"></script>
+<script src="../assets/ui-fechas/ui-fechas.js?v=1"></script>
+<script src="../assets/ui-fechas/ui-fechas-auto-adcom.js?v=1"></script>
+</body>
+</html>

@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Gestión comercial · semaforización · UAN · Adcom</title>
+<link rel="icon" type="image/png" href="../assets/favicon-adcom.png">
+<link rel="apple-touch-icon" href="../assets/ds/logos/apple-touch-icon.png">
+<link rel="stylesheet" href="../assets/ds/fonts.css">
+<link rel="stylesheet" href="../assets/ds/tokens.css">
+<link rel="stylesheet" href="../assets/ds/bundle.css">
+<link rel="stylesheet" href="../assets/ds/adcom-dash.css">
+<link rel="stylesheet" href="tableros-uan.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+/* Específico del semáforo: puntos, barra apilada, tarjetas por estado, parámetros y embudo por estado */
+.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: 0; }
+.d-v { background: var(--est-ok-barra); } .d-a { background: var(--est-medio-barra); } .d-r { background: var(--est-mal-barra); } .d-x { background: var(--piedra-borde); }
+.c-v, .c-a, .c-r { font-weight: 500; } .c-v { color: var(--est-ok); } .c-a { color: var(--est-medio); } .c-r { color: var(--est-mal); }
+.stack { display: flex; height: 10px; border-radius: 2px; overflow: hidden; background: var(--piedra); min-width: 110px; }
+.stack i { display: block; height: 100%; }
+.stack i.v { background: var(--est-ok-barra); } .stack i.a { background: var(--est-medio-barra); } .stack i.r { background: var(--est-mal-barra); }
+td .stack { display: inline-flex; vertical-align: middle; width: 120px; }
+.kpi-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); margin-bottom: var(--space-4); }
+.kpi-grp { grid-column: 1 / -1; font-family: var(--font-display); font-weight: 400; font-size: 20px; letter-spacing: -0.02em; margin-top: var(--space-6); display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.kpi-grp:first-child { margin-top: 0; }
+.kpi-grp span { font-family: var(--font-body); font-size: 13px; font-weight: 400; letter-spacing: 0; color: var(--txt-suave); }
+.kpi-card { padding: 22px; border-top: 2px solid var(--piedra); }
+.kpi-card.k-v { border-top-color: var(--est-ok-barra); } .kpi-card.k-a { border-top-color: var(--est-medio-barra); } .kpi-card.k-r { border-top-color: var(--est-mal-barra); }
+.kpi-label { font-size: 14px; color: var(--tinta-secundaria); margin-bottom: 10px; }
+.kpi-value { font-family: var(--font-display); font-weight: 300; font-size: clamp(28px, 3vw, 38px); line-height: 1; letter-spacing: -0.035em; font-variant-numeric: tabular-nums; }
+.leyenda { font-size: 14px; color: var(--tinta-secundaria); margin: 0 0 var(--space-4); }
+.banner { display: none; font-size: 14px; line-height: 1.55; padding: 14px 18px; margin-bottom: var(--space-4); border-radius: var(--radius-card); background: var(--est-medio-bg); color: var(--est-medio); }
+.banner.on { display: block; }
+.tag-prov { display: inline-block; font-size: 12px; font-weight: 500; padding: 1px 10px; border-radius: 4px; background: var(--tg-amarillo-bg); color: var(--tg-amarillo); margin-left: 8px; vertical-align: middle; }
+.par { padding: 24px; margin-bottom: var(--space-4); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 32px; }
+.par h4 { font-family: var(--font-display); font-weight: 400; font-size: 17px; letter-spacing: -0.02em; margin: 0 0 8px; }
+.par h4 .sec-note { display: block; margin: 4px 0 0; font-family: var(--font-body); font-size: 13px; letter-spacing: 0; }
+.par .pr { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--tinta-secundaria); margin: 8px 0; flex-wrap: wrap; }
+.par input[type=number] { width: 80px; font: inherit; min-height: 40px; padding: 0 12px; border: 1px solid var(--piedra-borde); border-radius: var(--radius-input); background: var(--papel); }
+.par .pnote { grid-column: 1 / -1; font-size: 13px; color: var(--txt-suave); border-top: 1px solid var(--piedra); padding-top: 12px; }
+.par .pnote a { color: var(--sumi); }
+.sfun { padding: 24px; margin-bottom: var(--space-4); display: grid; gap: 14px; }
+.sf-row { display: grid; grid-template-columns: 170px minmax(160px, 1fr) minmax(300px, 1.5fr) 110px 120px; align-items: center; gap: 20px; font-size: 14px; }
+.sf-bar { position: relative; }
+.sf-bar .f-track { height: 26px; }
+.sf-bar span { position: absolute; left: 8px; top: 0; line-height: 26px; font-size: 13px; white-space: nowrap; color: var(--sumi); }
+.sf-bar span b { font-weight: 500; } .sf-bar span.on-dark { color: var(--papel); }
+.sf-sem .stack { width: 100%; }
+.sf-leg { display: flex; justify-content: center; gap: 14px; margin-top: 6px; font-size: 12px; color: var(--tinta-secundaria); font-variant-numeric: tabular-nums; flex-wrap: wrap; }
+.sf-leg b { color: var(--sumi); font-weight: 500; } .sf-leg .dot { width: 8px; height: 8px; margin-right: 4px; }
+.sf-head { font-size: 13px; color: var(--txt-suave); }
+.sf-lbl { font-weight: 500; color: var(--sumi); } .sf-lbl small { display: block; font-weight: 400; color: var(--txt-suave); font-size: 12px; }
+.sf-r { text-align: right; font-variant-numeric: tabular-nums; }
+.sf-num { text-align: right; font-weight: 500; font-variant-numeric: tabular-nums; }
+.sf-sep { border-top: 1px dashed var(--piedra-borde); margin: 3px 0; }
+.f-fill.gray { background: var(--piedra-borde); } .f-fill.dark { background: var(--sumi); }
+@media (max-width: 1100px) { .sf-row { grid-template-columns: 130px 1fr 1fr; } .sf-row > *:nth-child(n+4) { display: none; } .par { grid-template-columns: 1fr; } }
+@media (max-width: 700px) { .sf-row { grid-template-columns: 110px 1fr; } .sf-row > *:nth-child(3) { display: none; } .kpi-grid { grid-template-columns: 1fr; } }
+</style>
+<link rel="stylesheet" href="../assets/ui-fechas/ui-fechas.css?v=1">
+</head>
+<body class="dash ad-root">
+<div id="loading"><div class="ld-logo"><img src="../assets/ds/logos/adcom-mark.png" alt="Adcom"></div><div class="spinner" aria-hidden="true"></div><div id="ld-msg" role="status">Cargando datos del CRM…</div></div>
+<div class="shell">
+<aside class="rail" id="rail" aria-label="Navegación del tablero">
+  <a class="rail-brand" href="../index.html" aria-label="Adcom, inicio"><img src="../assets/ds/logos/adcom-mark.png" alt="Adcom"></a>
+  <div class="rail-client"><small>Cliente</small><strong>Universidad Antonio Nariño</strong></div>
+  <nav class="rail-pages" aria-label="Tableros de UAN"><small>Tableros</small><a href="resumen-uan.html">Resumen</a><a href="tablero-uan.html">Pauta</a><a href="semaforo-gestion-uan.html" aria-current="page">Gestión comercial</a></nav>
+  <nav class="rail-nav"><small>Secciones</small>
+    <a href="#sec-kpi">Resumen</a><a href="#sec-par">Parámetros</a><a href="#sec-embudo">Embudo por estado</a><a href="#sec-sede">Sede · facultad · programa</a><a href="#sec-resp">Por responsable</a><a href="#sec-evo">Evolución semanal</a><a href="#sec-nota">Cómo se calcula</a><a href="#sec-adm">Admisiones</a></nav>
+  <div class="rail-foot">Datos al: <span id="last-upd-side">—</span><button class="tbtn" onclick="location.reload()">Actualizar datos</button></div>
+</aside>
+<div class="col">
+<header class="topbar"><div class="in">
+  <div class="tb-row"><button class="tbtn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="rail">Menú</button><button class="tbtn menu-btn" id="filtros-btn" aria-expanded="false" aria-controls="filtros-wrap">Filtros</button>
+    <div id="quick" class="fg"></div><span class="f-sep"></span>
+    <div class="fg fecha"><label class="fl" for="f-desde">Leads creados desde</label><input type="date" id="f-desde" onchange="onDate()"></div>
+    <div class="fg fecha"><label class="fl" for="f-hasta">Hasta</label><input type="date" id="f-hasta" onchange="onDate()"></div>
+    <span class="last-upd" id="last-upd"></span></div>
+  <div class="tb-row filtros" id="filtros-wrap">
+    <div class="fg"><label class="fl" for="f-nivel">Nivel</label><select id="f-nivel" onchange="onSel()"><option value="">Todos</option><option>Pregrado</option><option>Posgrado</option></select></div>
+    <div class="fg"><label class="fl" for="f-fuente">Fuente</label><select id="f-fuente" onchange="onSel()"><option value="">Todas</option><option>Pauta</option><option>Orgánico</option><option>Otras fuentes</option></select></div>
+    <div class="fg"><label class="fl" for="f-sede">Sede</label><select id="f-sede" onchange="onSel()"><option value="">Todas</option></select></div>
+    <div class="fg"><label class="fl" for="f-fac">Facultad</label><select id="f-fac" onchange="onSel()"><option value="">Todas</option></select></div>
+    <div class="fg"><label class="fl" for="f-prog">Programa</label><select id="f-prog" onchange="onSel()"><option value="">Todos</option></select></div>
+    <div class="fg"><label class="fl" for="f-own">Responsable</label><select id="f-own" onchange="onSel()"><option value="">Todos</option></select></div>
+    <button class="btn-reset" onclick="resetFilters()">Limpiar filtros</button></div>
+</div></header>
+<main class="in">
+<section class="hero" id="sec-kpi"><p class="lead"><span id="rango-note"></span></p></section>
+<p class="leyenda"><span class="dot d-v"></span>verde = dentro del tiempo · <span class="dot d-a"></span>amarillo = cerca del límite · <span class="dot d-r"></span>rojo = ya pasó el límite, hay que llamarlo ya</p>
+<div class="kpi-grid" id="kpi-grid"></div>
+
+<section class="sec sec-line" id="sec-par">
+  <header class="sec-h"><span class="ad-eyebrow">Parámetros</span><h2>Los tiempos del semáforo.</h2><p class="sec-note">Se ajustan cuando la UAN envíe los tiempos definitivos.</p></header>
+<div class="card par">
+      <div>
+        <h4>Primer contacto <span class="tag-prov">Provisional</span><span class="sec-note">Leads en "Por gestionar": horas desde que llegó el lead</span></h4>
+        <div class="pr"><span class="dot d-v"></span>Verde: menos de <b id="lbl-nA"></b> h</div>
+        <div class="pr"><span class="dot d-a"></span>Amarillo: desde <input type="number" id="p-nA" min="1" step="1" aria-label="Horas para amarillo" onchange="onPar(this)"> h</div>
+        <div class="pr"><span class="dot d-r"></span>Rojo: desde <input type="number" id="p-nR" min="1" step="1" aria-label="Horas para rojo" onchange="onPar(this)"> h</div>
+      </div>
+      <div>
+        <h4>Seguimiento <span class="tag-prov">Provisional</span><span class="sec-note">Intentos de contacto, volver a contactar e interesados: días desde la última gestión</span></h4>
+        <div class="pr"><span class="dot d-v"></span>Verde: menos de <b id="lbl-sA"></b> días</div>
+        <div class="pr"><span class="dot d-a"></span>Amarillo: desde <input type="number" id="p-sA" min="1" step="1" aria-label="Días para amarillo" onchange="onPar(this)"> días</div>
+        <div class="pr"><span class="dot d-r"></span>Rojo: desde <input type="number" id="p-sR" min="1" step="1" aria-label="Días para rojo" onchange="onPar(this)"> días</div>
+      </div>
+      <div class="pnote">Los cambios aplican solo en este navegador y no modifican el CRM. <a href="#" onclick="resetPar();return false">Volver a los valores por defecto</a>.</div>
+    </div>
+</section>
+
+<section class="sec sec-line" id="sec-embudo">
+  <header class="sec-h"><span class="ad-eyebrow">Embudo por estado</span><h2>Dónde se quedan los leads.</h2><p class="sec-note">Leads abiertos (por gestionar y en gestión) según su estado actual. No incluye cerrados ni admisiones.</p></header>
+<div class="card sfun" id="sfun"></div>
+</section>
+
+<section class="sec sec-line" id="sec-sede">
+  <header class="sec-h"><span class="ad-eyebrow">Por sede</span><h2>Cada sede, facultad y programa.</h2><p class="sec-note">Ordenado por leads en rojo. Clic en una sede para abrir facultades y programas.</p></header>
+<div class="card tcard"><div class="tbar"><button class="tbtn" onclick="expandAll('sede',true)">Expandir todo</button><button class="tbtn" onclick="expandAll('sede',false)">Contraer</button><span class="sp"></span><input type="search" id="q-sede" aria-label="Buscar sede, facultad o programa" placeholder="Buscar sede, facultad o programa" oninput="renderTree('sede')" style="width:260px"></div><div class="tscroll"><table><thead id="sede-head"></thead><tbody id="sede-body"></tbody></table></div></div>
+</section>
+
+<section class="sec sec-line" id="sec-resp">
+  <header class="sec-h"><span class="ad-eyebrow">Por responsable</span><h2>Cada asesor, con su semáforo.</h2><p class="sec-note">Responsable = propietario del lead en el CRM. Se abre por programa.</p></header>
+<div class="card tcard"><div class="tbar"><button class="tbtn" onclick="expandAll('own',true)">Expandir todo</button><button class="tbtn" onclick="expandAll('own',false)">Contraer</button><span class="sp"></span><input type="search" id="q-own" aria-label="Buscar responsable o programa" placeholder="Buscar responsable o programa" oninput="renderTree('own')" style="width:260px"></div><div class="tscroll"><table><thead id="own-head"></thead><tbody id="own-body"></tbody></table></div></div>
+</section>
+
+<section class="sec sec-line" id="sec-evo">
+  <header class="sec-h"><span class="ad-eyebrow">Evolución semanal</span><h2>Cómo cambia semana a semana.</h2><p class="sec-note">Por semana de llegada del lead (lunes a domingo).</p></header>
+<div class="charts-2"><div class="card chart-card"><div class="chart-cap"><b>Leads por estado del semáforo</b></div><div class="chart-wrap"><canvas id="chart-evo" data-label="Leads por semana y estado del semáforo"></canvas></div></div><div class="card chart-card" id="chart-evo2-card"><div class="chart-cap"><b>Primer contacto en 24 h o menos</b><span>% de los leads</span></div><div class="chart-wrap"><canvas id="chart-evo2" data-label="Porcentaje de leads con primer contacto en 24 horas o menos por semana"></canvas></div></div></div>
+<div class="card tcard"><div class="tscroll"><table><thead id="evo-head"></thead><tbody id="evo-body"></tbody></table></div></div>
+</section>
+
+<section class="sec sec-line" id="sec-nota">
+  <header class="sec-h"><span class="ad-eyebrow">Cómo se calcula</span><h2>De dónde sale cada número.</h2></header>
+<div class="card tcard"><div class="foot-note" style="border-top:0">
+      <b>Fuente</b>: CRM de la UAN (Posibles Aspirantes no convertidos), sincronizado a la hoja "[UAN] Fuente de datos". El rango filtra por fecha de creación del lead.
+      <b>En gestión</b>: leads en Por gestionar, Seguimiento (1er a 5to intento) y Contactado (volver a contactar e interesado). Próxima oportunidad y Descartado quedan fuera del semáforo.
+      <b>Por gestionar</b>: el tiempo se cuenta desde que llegó el lead. <b>En gestión</b>: desde el último cambio de "Detalle de estado" (1er intento, 2do intento, interesado…) hecho por un asesor con perfil Comercial, según el historial del CRM en Zoho Analytics. Los cambios hechos por administradores o procesos automáticos no cuentan como gestión; si un lead en gestión solo tiene esos, su tiempo se cuenta desde que entró. Una llamada que no cambia el detalle de estado no queda en el historial. No se usa la hora de modificación del registro porque cambia con correos automáticos, chatbot, llamadas de IA y actualizaciones masivas. <b>Días a 1ra gestión</b>: promedio de días entre el ingreso del lead y el primer cambio hecho por un asesor. <b>1er contacto ≤ 24 h</b>: de los leads con más de 24 h de creados, qué parte tuvo esa primera gestión en las primeras 24 h.
+      <b>Admisiones</b>: leads del rango que ya se convirtieron en admisión. No se descargan datos personales: solo el ID del registro, fechas, estado, sede, programa y responsable.
+    </div></div>
+</section>
+
+<section class="sec sec-line" id="sec-adm">
+  <header class="sec-h"><span class="ad-eyebrow">Admisiones</span><h2>Admisiones abiertas, al día.</h2><p class="sec-note" id="adm-note"></p></header>
+<p class="leyenda">Mismos filtros de arriba. El semáforo cuenta los días desde la <b>última modificación</b> de la admisión, con los mismos tiempos del seguimiento de leads (<span id="adm-lim"></span>).</p>
+<div class="kpi-grid" id="adm-kpi"></div>
+<h3 class="sub-h" style="font-family:var(--font-display);font-weight:400;font-size:20px;letter-spacing:-0.02em;margin:var(--space-8) 0 var(--space-2)">Embudo por fase</h3><p class="sec-note" style="margin-bottom:var(--space-4)">Admisiones abiertas según su fase actual. No incluye matriculadas ni descartadas.</p>
+<div class="card sfun" id="adm-fun"></div>
+<h3 class="sub-h" style="font-family:var(--font-display);font-weight:400;font-size:20px;letter-spacing:-0.02em;margin:var(--space-8) 0 var(--space-2)">Por sede, facultad y programa</h3><p class="sec-note" style="margin-bottom:var(--space-4)">Ordenado por admisiones en rojo. Clic en una sede para abrir facultades y programas.</p>
+<div class="card tcard"><div class="tbar"><button class="tbtn" onclick="admExpand('sede',true)">Expandir todo</button><button class="tbtn" onclick="admExpand('sede',false)">Contraer</button><span class="sp"></span><input type="search" id="q-asede" aria-label="Buscar sede, facultad o programa" placeholder="Buscar sede, facultad o programa" oninput="admTree('sede')" style="width:260px"></div><div class="tscroll"><table><thead id="asede-head"></thead><tbody id="asede-body"></tbody></table></div></div>
+<h3 class="sub-h" style="font-family:var(--font-display);font-weight:400;font-size:20px;letter-spacing:-0.02em;margin:var(--space-8) 0 var(--space-2)">Por responsable</h3><p class="sec-note" style="margin-bottom:var(--space-4)">Responsable = propietario de la admisión en el CRM. Se abre por programa.</p>
+<div class="card tcard"><div class="tbar"><button class="tbtn" onclick="admExpand('own',true)">Expandir todo</button><button class="tbtn" onclick="admExpand('own',false)">Contraer</button><span class="sp"></span><input type="search" id="q-aown" aria-label="Buscar responsable o programa" placeholder="Buscar responsable o programa" oninput="admTree('own')" style="width:260px"></div><div class="tscroll"><table><thead id="aown-head"></thead><tbody id="aown-body"></tbody></table></div><details class="notas"><summary>Cómo se calcula</summary><div class="foot-note">
+      <b>Admisiones</b>: registros del módulo Admisiones del CRM creados en el rango de fechas. <b>Abiertas</b>: Inscrito, Pendiente información académica y Admitido. <b>Cerradas</b>: Matriculado y Descartado (quedan fuera del semáforo).
+      <b>Días sin movimiento</b>: días desde la última modificación del registro. Cuenta cualquier cambio: lo que hace el asesor, pero también un pago, un documento o un proceso automático; mide que la admisión no está quieta, no necesariamente que el asesor la gestionó. Se cambiará por la fecha del último resultado de seguimiento cuando ese dato exista en el CRM.
+      <b>Con resultado</b>: admisiones abiertas que tienen diligenciado el campo "Resultado de seguimiento".
+    </div></details></div>
+</section>
+
+<footer class="pie"><span>Fuente: CRM de la UAN (Zoho) sincronizado a la hoja de datos.</span><span>Adcom · Brand Group</span></footer>
+</main>
+</div>
+</div>
+<script src="../assets/ds/adcom-dash.js"></script>
+<script src="datos-uan.js"></script>
+<script src="semaforo-uan.js"></script>
+<script src="../assets/ui-fechas/ui-fechas.js?v=1"></script>
+<script src="../assets/ui-fechas/ui-fechas-auto-adcom.js?v=1"></script>
+</body>
+</html>
