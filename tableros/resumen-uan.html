@@ -24,7 +24,7 @@
   <div class="rail-client"><small>Cliente</small><strong>Universidad Antonio Nariño</strong></div>
   <nav class="rail-pages" aria-label="Tableros de UAN"><small>Tableros</small><a href="resumen-uan.html" aria-current="page">Resumen</a><a href="tablero-uan.html" data-pg="p">Pauta</a><a href="semaforo-gestion-uan.html" data-pg="s">Gestión comercial</a></nav>
   <nav class="rail-nav"><small>En esta página</small>
-    <a href="#sec-fuentes">Leads y matrículas por fuente</a><a href="#sec-pauta">Pauta</a><a href="#sec-embudo">Embudo de pauta</a><a href="#sec-gestion">Gestión comercial</a><a href="#sec-nivel">Por nivel</a><a href="#sec-mes">Por mes</a><a href="#sec-meta">Ejecución vs meta</a></nav>
+    <a href="#sec-fuentes">Leads y matrículas por fuente</a><a href="#sec-pauta">Pauta</a><a href="#sec-embudo">Embudo de pauta</a><a href="#sec-gestion">Gestión comercial</a><a href="#sec-nivel">Por nivel</a><a href="#sec-mes">Por mes</a><a href="#sec-ejec">Ejecución de metas</a><a href="#sec-cmp">Comparación de periodos</a></nav>
   <div class="rail-foot">Datos cargados: <span id="last-upd-side">—</span><button class="tbtn" onclick="location.reload()">Actualizar datos</button></div>
 </aside>
 <div class="col">
@@ -72,9 +72,14 @@
 <div class="charts-3"><div class="card chart-card"><div class="chart-cap"><b>Leads CRM</b><span>por fuente</span></div><div class="chart-wrap"><canvas id="chart-fu-l" data-label="Leads CRM por mes y fuente, apilados"></canvas></div></div><div class="card chart-card"><div class="chart-cap"><b>Matrículas</b><span>por fuente</span></div><div class="chart-wrap"><canvas id="chart-fu-m" data-label="Matrículas por mes y fuente, apiladas"></canvas></div></div><div class="card chart-card"><div class="chart-cap"><b>Inversión en pauta</b></div><div class="chart-wrap"><canvas id="chart-inv-m" data-label="Inversión en pauta por mes"></canvas></div></div></div>
 </section>
 
-<section class="sec sec-line" id="sec-meta">
-  <header class="sec-h"><h2>Ejecución vs meta</h2></header>
-<div class="charts-3"><div class="card chart-card"><div class="chart-cap"><b>Inversión</b><span>por semana</span></div><div class="chart-wrap"><canvas id="chart-m-inv" data-label="Inversión por semana contra la meta"></canvas></div></div><div class="card chart-card"><div class="chart-cap"><b>Leads CRM de pauta</b><span>por semana</span></div><div class="chart-wrap"><canvas id="chart-m-lead" data-label="Leads CRM de pauta por semana contra la meta"></canvas></div></div><div class="card chart-card"><div class="chart-cap"><b>Matrículas de pauta</b><span>por semana</span></div><div class="chart-wrap"><canvas id="chart-m-mat" data-label="Matrículas de pauta por semana contra la meta"></canvas></div></div></div>
+<section class="sec sec-line" id="sec-ejec">
+  <header class="sec-h"><h2 id="ej-tit">Ejecución de metas</h2></header>
+<div class="card chart-card ej-card"><div class="ej-tools" id="ej-tools"></div><div class="chart-wrap tall"><canvas id="chart-ej" data-label="Ejecución semanal contra la meta de pauta"></canvas></div></div>
+</section>
+
+<section class="sec sec-line" id="sec-cmp">
+  <header class="sec-h"><h2 id="cmp-tit">Comparación de periodos</h2></header>
+<div class="card chart-card ej-card"><div class="ej-tools" id="cmp-tools"></div><div class="chart-wrap tall"><canvas id="chart-cmp" data-label="Comparación semanal contra el periodo anterior"></canvas></div></div>
 </section>
 
 <footer class="pie"><span>&nbsp;</span><span>Adcom · Brand Group</span></footer>

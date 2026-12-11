@@ -35,3 +35,11 @@
 .sq { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
 .sq.p { background: var(--sumi); } .sq.o { background: var(--s-organico); } .sq.x { background: var(--piedra-borde); }
 .leyenda-sem { display: flex; gap: 18px; flex-wrap: wrap; font-size: 14px; color: var(--tinta-secundaria); margin: 0 0 var(--space-4); }
+
+/* gráficas de ejecución de metas y comparación de periodos */
+.ej-card { padding: 24px; }
+.ej-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: var(--space-4); }
+.ej-tools .sep { width: 1px; height: 22px; background: var(--piedra); margin: 0 6px; }
+.ej-tools .qbtn[disabled] { opacity: .4; cursor: default; }
+.chart-wrap.tall { height: 420px; position: relative; }
+@media (max-width: 700px) { .chart-wrap.tall { height: 340px; } .ej-card { padding: 16px; } }

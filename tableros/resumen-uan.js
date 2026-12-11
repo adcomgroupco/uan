@@ -1,6 +1,6 @@
 /* Resumen de UAN: dibuja lo importante de Pauta y Gestión comercial. Todo el cálculo está en datos-uan.js. */
 const { fCOP, fN, fP, fD, div, fDate, days, addDays, weekStart, todayISO, cls, bgc, difCls, esc } = UAN.util;
-const { opt, FUE, Z, M, add, entradas, filasRango } = UAN.pauta;
+const { opt, RAW, FUE, PERIODOS, META_PER, Z, M, add, entradas, filasRango, metaMensual } = UAN.pauta;
 const SEM = UAN.sem;
 const FUENTES = ['Pauta', 'Orgánico', 'Otras fuentes'], KF = { 'Pauta': 'p', 'Orgánico': 'o', 'Otras fuentes': 'x' };
 let QUICK = 'mes';
@@ -45,7 +45,7 @@ function render(){
   $('ver-pauta').href = 'tablero-uan.html?' + qs; $('ver-sem').href = 'semaforo-gestion-uan.html?' + qs;
   document.querySelectorAll('[data-pg]').forEach(a => a.href = (a.dataset.pg === 'p' ? 'tablero-uan.html?' : 'semaforo-gestion-uan.html?') + qs);
   const FU = fuentes(f);
-  renderFuentes(FU); renderKPIs(T); renderFunnel(T); renderGestion(f); renderNivel(f); renderMes(FU, f); renderMeta(f);
+  renderFuentes(FU); renderKPIs(T); renderFunnel(T); renderGestion(f); renderNivel(f); renderMes(FU, f); renderPeriodos(f);
 }
 // leads y matrículas del CRM de todas las fuentes, en el rango y nivel elegidos
 function fuentes(f){
@@ -142,17 +142,89 @@ function renderMes({ MES }, f){
     options: { ...base, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => 'Inversión: ' + fCOP(c.raw) } } },
       scales: { x: { grid: { display: false }, ticks: { maxRotation: 0, autoSkip: true } }, y: { beginAtZero: true, border: { display: false }, ticks: { maxTicksLimit: 5, callback: v => '$' + (v / 1e6).toLocaleString('es-CO') + 'M' } } } } });
 }
-// ejecución de pauta contra su meta, semana a semana (la meta se prorratea a los días de cada semana dentro del rango)
-function renderMeta(f){
-  const sem = []; let ws = weekStart(f.desde);
-  while(ws <= f.hasta){ const we = addDays(ws, 6); sem.push([ws, ws < f.desde ? f.desde : ws, we > f.hasta ? f.hasta : we]); ws = addDays(ws, 7) }
-  const R = sem.map(([w, a, b]) => sumar({ ...f, desde: a, hasta: b })), labels = sem.map(([w]) => fDate(w)), C = ADC.c;
-  const base = { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, plugins: { legend: { position: 'bottom' } } };
-  const graf = (id, kE, kM, fmt, escala) => mk(id, { type: 'bar', data: { labels, datasets: [
-      { label: 'Meta', data: R.map(r => Math.round(r[kM])), backgroundColor: C.borde, maxBarThickness: 18 },
-      { label: 'Ejecución', data: R.map(r => Math.round(r[kE])), backgroundColor: C.sumi, maxBarThickness: 18 } ] },
-    options: { ...base, plugins: { ...base.plugins, tooltip: { callbacks: { label: c => c.dataset.label + ': ' + fmt(c.raw) } } },
-      scales: { x: { grid: { display: false }, ticks: { maxRotation: 0, autoSkip: true } }, y: { beginAtZero: true, border: { display: false }, ticks: { maxTicksLimit: 5, callback: escala || (v => v) } } } } });
-  graf('chart-m-inv', 'inv', 'ppto', fCOP, v => '$' + (v / 1e6).toLocaleString('es-CO') + 'M');
-  graf('chart-m-lead', 'lc', 'lm', fN); graf('chart-m-mat', 'mat', 'mm', fN);
+
+// ═════ Ejecución de metas y comparación de periodos (el periodo solo se usa para las metas; las fechas del filtro no aplican) ═════
+const METRICAS = [['inv', 'Consumo'], ['lc', 'Leads'], ['adm', 'Admitidos'], ['mat', 'Matrículas']];
+const SOLO_PAUTA = m => m === 'inv' || m === 'adm';   // inversión y admitidos solo existen para pauta
+const EJ = { ej: { m: 'lc', v: 'sem', fu: { 'Pauta': true, 'Orgánico': true, 'Otras fuentes': true } }, cmp: { m: 'lc', v: 'sem', fu: { 'Pauta': true, 'Orgánico': true, 'Otras fuentes': true } } };
+let SER = null;
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const semanasDe = key => { const [ini, fin] = PERIODOS[key]; const out = []; let ws = weekStart(ini); while(ws <= fin){ out.push(ws); ws = addDays(ws, 7) } return out };
+// valores semanales de un periodo: inversión y admitidos (pauta) y leads y matrículas por fuente (CRM)
+function serie(key, niv){
+  const [ini, fin] = PERIODOS[key], ws = semanasDe(key), n = ws.length, z = () => Array(n).fill(0);
+  const S = { key, ws, inv: z(), adm: z(), lc: Object.fromEntries(FUENTES.map(k => [k, z()])), mat: Object.fromEntries(FUENTES.map(k => [k, z()])) };
+  const idx = d => Math.round((Date.parse(weekStart(d)) - Date.parse(ws[0])) / 6048e5);
+  RAW.forEach(r => { if(r.d < ini || r.d > fin || (niv && r.niv !== niv)) return; const i = idx(r.d); S.inv[i] += r.inv; S.adm[i] += r.adm });
+  FUE.forEach(r => { if(r.d < ini || r.d > fin || (niv && r.niv !== niv)) return; const i = idx(r.d); S.lc[r.fu][i] += r.lc; S.mat[r.fu][i] += r.mat });
+  return S;
+}
+function renderPeriodos(f){
+  const keys = Object.keys(PERIODOS).sort(), prev = keys[keys.indexOf(META_PER) - 1];
+  const cur = serie(META_PER, f.niv), ant = prev ? serie(prev, f.niv) : null;
+  // meta de pauta de cada semana: consumo y leads siguen la curva mensual del forecast (MENSUAL) repartida por días; matrículas, proporcional a los días
+  const [ini, fin] = PERIODOS[META_PER]; opt.metaTotal = false;
+  const meta = cur.ws.map(w => { const a = w < ini ? ini : w, b = addDays(w, 6) > fin ? fin : addDays(w, 6); const T = sumar({ ...f, desde: a, hasta: b }), mm = metaMensual(a, b, f.niv); return { inv: mm.pm, lc: mm.lmm, mat: T.mm, adm: null } });
+  SER = { cur, ant, meta, n: cur.ws.filter(w => w <= todayISO()).length };
+  $('ej-tit').textContent = 'Ejecución de metas ' + META_PER;
+  if(ant){ $('cmp-tit').textContent = `Comparación de periodos ${prev} vs ${META_PER}`; $('sec-cmp').style.display = '' } else $('sec-cmp').style.display = 'none';
+  herramientas('ej'); herramientas('cmp'); pintarEj(); if(ant) pintarCmp();
+}
+function herramientas(id){
+  const e = EJ[id], solo = SOLO_PAUTA(e.m);
+  const b = (txt, on, fn, dis) => `<button class="qbtn${on ? ' on' : ''}"${dis ? ' disabled' : ''} onclick="${fn}">${txt}</button>`;
+  $(id + '-tools').innerHTML = METRICAS.map(([k, l]) => b(l, e.m === k, `setEj('${id}','m','${k}')`)).join('') + '<span class="sep"></span>' +
+    b('Semanal', e.v === 'sem', `setEj('${id}','v','sem')`) + b('Acumulado', e.v === 'acu', `setEj('${id}','v','acu')`) + '<span class="sep"></span>' +
+    FUENTES.map(k => b(k, e.fu[k], `setEj('${id}','fu','${k}')`, solo && k !== 'Pauta')).join('');
+}
+function setEj(id, tipo, val){
+  const e = EJ[id];
+  if(tipo === 'm'){ e.m = val; if(SOLO_PAUTA(val)) FUENTES.forEach(k => e.fu[k] = k === 'Pauta') }
+  else if(tipo === 'v') e.v = val;
+  else { e.fu[val] = !e.fu[val]; if(!FUENTES.some(k => e.fu[k])) e.fu[val] = true }
+  herramientas(id); id === 'ej' ? pintarEj() : pintarCmp();
+}
+const sel = e => SOLO_PAUTA(e.m) ? ['Pauta'] : FUENTES.filter(k => e.fu[k]);
+const valSem = (S, m, k, i) => SOLO_PAUTA(m) ? S[m][i] : S[m][k][i];
+const acum = (a, n) => { let s = 0; return a.map((v, i) => i < n ? (s += v) : null) };
+const fmtM = m => m === 'inv' ? fCOP : fN;
+const BASEC = () => ({ responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, plugins: { legend: { position: 'bottom' } } });
+const COL = () => ({ 'Pauta': ADC.c.sumi, 'Orgánico': ADC.c.organico, 'Otras fuentes': ADC.c.borde });
+function pintarEj(){
+  const e = EJ.ej, { cur, meta, n } = SER, W = cur.ws.length, c = COL(), fm = fmtM(e.m), acu = e.v === 'acu', ks = sel(e);
+  const ejec = k => { const a = cur[e.m] ? (SOLO_PAUTA(e.m) ? cur[e.m] : cur[e.m][k]) : []; return acu ? acum(a, n) : a.map((v, i) => i < n ? v : null) };
+  let mt = meta.map(x => x[e.m]), tieneMeta = mt.every(v => v !== null);
+  if(tieneMeta && acu) mt = (() => { let s = 0; return mt.map(v => s += v) })();
+  const ds = [];
+  if(tieneMeta) ds.push({ type: 'bar', label: 'Meta de pauta', data: mt.map(v => Math.round(v)), backgroundColor: css('--piedra-borde') || '#d6d3cb', stack: 'meta', maxBarThickness: 22, order: 3 });
+  ks.forEach(k => ds.push({ type: 'bar', label: k, data: ejec(k), backgroundColor: c[k], stack: 'ejec', maxBarThickness: 22, order: 2 }));
+  if(tieneMeta && ks.includes('Pauta')){
+    const ep = ejec('Pauta'), mx = Math.max(...mt), cump = ep.map((v, i) => v === null || !mt[i] || mt[i] < mx * .1 ? null : v / mt[i] * 100);   // sin cumplimiento en las semanas de arranque, con meta casi cero
+    const col = v => v === null ? '#999' : v >= 70 ? css('--est-ok-barra') : v >= 50 ? css('--est-medio-barra') : css('--est-mal-barra');
+    ds.push({ type: 'line', label: 'Cumplimiento de pauta', data: cump, yAxisID: 'y2', borderColor: c.Pauta, borderWidth: 1.5, tension: .25, order: 0, pointRadius: 4, pointBackgroundColor: cump.map(col), pointBorderColor: cump.map(col) });
+  }
+  const sc = { x: { grid: { display: false }, ticks: { maxRotation: 0, autoSkip: false, font: { size: 10 } } }, y: { beginAtZero: true, border: { display: false }, ticks: { maxTicksLimit: 6, callback: e.m === 'inv' ? v => '$' + (v / 1e6).toLocaleString('es-CO') + 'M' : undefined } } };
+  if(ds.some(d => d.yAxisID)) sc.y2 = { position: 'right', beginAtZero: true, grid: { display: false }, border: { display: false }, ticks: { maxTicksLimit: 6, callback: v => v + '%' } };
+  const b = BASEC();
+  mk('chart-ej', { type: 'bar', data: { labels: cur.ws.map((w, i) => ['S' + (i + 1), fDate(w)]), datasets: ds },
+    options: { ...b, plugins: { ...b.plugins, tooltip: { callbacks: { label: x => x.dataset.yAxisID ? x.dataset.label + ': ' + (x.raw === null ? '—' : x.raw.toLocaleString('es-CO', { maximumFractionDigits: 1 }) + '%') : x.dataset.label + ': ' + (x.raw === null ? '—' : fm(x.raw)) } } }, scales: sc } });
+}
+function pintarCmp(){
+  const e = EJ.cmp, { cur, ant, n } = SER, c = COL(), fm = fmtM(e.m), acu = e.v === 'acu', ks = sel(e), W = cur.ws.length;
+  const tot = (S, len) => Array.from({ length: len }, (_, i) => ks.reduce((a, k) => a + (i < S.ws.length ? valSem(S, e.m, k, i) : 0), 0));
+  const tc = tot(cur, W), ta = tot(ant, W);
+  const por = (S, k) => { const a = Array.from({ length: W }, (_, i) => i < S.ws.length ? valSem(S, e.m, k, i) : 0); return a };
+  const ds = [];
+  const alfa = h => (h && h.length === 7 ? h + '66' : h);
+  ks.forEach(k => { const a = por(ant, k); ds.push({ type: 'bar', label: `${k} ${ant.key}`, data: acu ? acum(a, W) : a, backgroundColor: alfa(c[k]), stack: 'prev', maxBarThickness: 22, order: 3 }) });
+  ks.forEach(k => { const a = por(cur, k); ds.push({ type: 'bar', label: `${k} ${cur.key}`, data: acu ? acum(a, n) : a.map((v, i) => i < n ? v : null), backgroundColor: c[k], stack: 'act', maxBarThickness: 22, order: 2 }) });
+  // variación acumulada del periodo actual contra el anterior (siempre acumulada, aunque las barras sean semanales)
+  const cc = acum(tc, n), ca = acum(ta, W), vr = cc.map((v, i) => v === null || !ca[i] ? null : (v / ca[i] - 1) * 100);
+  const col = v => v === null ? '#999' : v >= 0 ? css('--est-ok-barra') : css('--est-mal-barra');
+  ds.push({ type: 'line', label: 'Variación acumulada', data: vr, yAxisID: 'y2', borderColor: c.Pauta, borderWidth: 1.5, tension: .25, order: 0, pointRadius: 4, pointBackgroundColor: vr.map(col), pointBorderColor: vr.map(col) });
+  const b = BASEC();
+  mk('chart-cmp', { type: 'bar', data: { labels: cur.ws.map((w, i) => ['S' + (i + 1), fDate(w), ant.ws[i] ? fDate(ant.ws[i]) : '']), datasets: ds },
+    options: { ...b, plugins: { ...b.plugins, tooltip: { callbacks: { label: x => x.dataset.yAxisID ? x.dataset.label + ': ' + (x.raw === null ? '—' : (x.raw >= 0 ? '+' : '') + x.raw.toLocaleString('es-CO', { maximumFractionDigits: 1 }) + '%') : x.dataset.label + ': ' + (x.raw === null ? '—' : fm(x.raw)) } } },
+      scales: { x: { grid: { display: false }, ticks: { maxRotation: 0, autoSkip: false, font: { size: 10 } } }, y: { beginAtZero: true, border: { display: false }, ticks: { maxTicksLimit: 6, callback: e.m === 'inv' ? v => '$' + (v / 1e6).toLocaleString('es-CO') + 'M' : undefined } },
+        y2: { position: 'right', grid: { display: false }, border: { display: false }, ticks: { maxTicksLimit: 6, callback: v => v + '%' } } } } });
 }
