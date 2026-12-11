@@ -3,13 +3,13 @@
 const { MESES, num, iso, per, norm, pkey, esc, fCOP, fN, fD, fP, div, fDate, days, addDays, weekStart, msBog, msIso, isoBog, todayISO, cls, bgc, difCls, fuenteDe, nivelDe } = UAN.util;
 const { DESDE_DATOS, PAR_DEF, P, S, ACT, ETAPAS, AFASES, ACERR, LEADS, CONV, ADM, TAR, calcSem, calcAdm, pasa, Z, addLead, median, M, AZ, addAdm, AM } = UAN.sem;
 let AROWS = [], AOPEN = {sede:{}, own:{}}, ASORT = {sede:{col:'r', dir:-1}, own:{col:'r', dir:-1}};
-let OPEN = {sede:{}, own:{}}, SORT = {sede:{col:'rTot', dir:-1}, own:{col:'rTot', dir:-1}}, QUICK = 'per', CHART = null, CHART2 = null;
+let OPEN = {sede:{}, own:{}}, SORT = {sede:{col:'rTot', dir:-1}, own:{col:'rTot', dir:-1}}, QUICK = 'mes', CHART = null, CHART2 = null;
 const fail = msg => { document.getElementById('ld-msg').textContent = msg };
 UAN.cargar('sem').then(() => { prepare(); document.getElementById('loading').style.display = 'none' }).catch(e => fail(e.message));
 function prepare(){
   const t = UAN.sem.S.ultima;
   if(t){ document.getElementById('last-upd').textContent = 'Última sincronización del CRM: ' + t; document.getElementById('last-upd-side').textContent = t }
-  const q = [['per','Periodo 2027-1'],['30','Últimos 30 días'],['mes','Este mes'],['sem','Esta semana']];
+  const q = [['mes','Este mes'],['30','Últimos 30 días'],['sem','Esta semana']];
   document.getElementById('quick').innerHTML = q.map(([k,l]) => `<button class="qbtn" data-q="${k}" onclick="setQuick('${k}')">${l}</button>`).join('');
   fillPar();
   // desde el Resumen llegan las fechas y el nivel por la URL
@@ -54,7 +54,7 @@ function cascade(){
   fill('f-prog', uniq(b, 'prog'), f.prog); b = b.filter(r => !f.prog || r.prog === f.prog);
   fill('f-own', uniq(b, 'own'), f.own) }
 function resetFilters(){ ['f-nivel','f-fuente','f-sede','f-fac','f-prog','f-own'].forEach(id => document.getElementById(id).value = '');
-  ['q-sede','q-own','q-asede','q-aown'].forEach(id => document.getElementById(id).value = ''); setQuick('per') }
+  ['q-sede','q-own','q-asede','q-aown'].forEach(id => document.getElementById(id).value = ''); setQuick('mes') }
 
 // ── Render ───────────────────────────────────────────────────────────────────
 let ROWS = [], CROWS = [];
@@ -71,7 +71,7 @@ function stack(e){ const t = e.v + e.a + e.r; if(!t) return '<span class="t-mute
   return `<span class="stack" title="Verde ${e.v} · Amarillo ${e.a} · Rojo ${e.r}"><i class="v" style="width:${e.v/t*100}%"></i><i class="a" style="width:${e.a/t*100}%"></i><i class="r" style="width:${e.r/t*100}%"></i></span>` }
 function renderKPIs(T){
   const k = (l, v, sub, cl) => `<div class="card kpi-card ${cl||''}"><div class="kpi-label">${l}</div><div class="kpi-value">${v}</div>${sub ? `<div class="kpi-sub">${sub}</div>` : ''}</div>`;
-  const grp = (t, s) => `<div class="kpi-grp">${t}<span>${s}</span></div>`;
+  const grp = t => `<div class="kpi-grp">${t}</div>`;
   const pc = (x, tot) => tot ? fP(x / tot) : '—';
   const total = T.n + T.ad;
   const pg = M(ROWS.filter(r => r.et === 'pg').reduce(addLead, Z()));
@@ -81,20 +81,19 @@ function renderKPIs(T){
     k('<span class="dot d-a"></span>Entre ' + a + ' y ' + b + ' ' + u, fN(e.a), pc(e.a, e.act), 'k-a') +
     k('<span class="dot d-r"></span>Más de ' + b + ' ' + u, fN(e.r), pc(e.r, e.act), 'k-r');
   document.getElementById('kpi-grid').innerHTML =
-    grp('1. Total de leads', 'leads que entraron en el rango de fechas') +
+    grp('Total de leads') +
     k('Total de leads', fN(total), '100%') +
-    k('No gestionados', fN(pg.n), pc(pg.n, total) + ' · nunca los han llamado', 'k-r') +
-    k('Gestionados', fN(gest), pc(gest, total) + ' · ya tuvieron al menos una gestión', 'k-v') +
-    grp(`2. No gestionados (${fN(pg.n)})`, 'tiempo desde que entró el lead, sin ninguna gestión') +
+    k('No gestionados', fN(pg.n), pc(pg.n, total), 'k-r') +
+    k('Gestionados', fN(gest), pc(gest, total), 'k-v') +
+    grp(`No gestionados (${fN(pg.n)})`) +
     tres(pg, 'h', P.nA, P.nR) +
-    grp(`3. Gestionados (${fN(gest)})`, 'dónde están hoy los leads que ya tuvieron gestión') +
-    k('En gestión', fN(sg.n), pc(sg.n, gest) + ' · siguen abiertos (seguimiento o contactado)', 'k-a') +
-    k('Cerrados', fN(desc), pc(desc, gest) + ' · descartados o próxima oportunidad', '') +
-    k('Pasaron a admisión', fN(T.ad), pc(T.ad, gest) + ' · ya se convirtieron', 'k-v') +
-    grp(`4. En gestión (${fN(sg.n)})`, 'tiempo desde la última gestión · no incluye cerrados ni admisiones') +
-    (S.tarOk ? tres(sg, 'días', P.sA, P.sR) +
-      (sg.sinT ? `<div class="kpi-grp"><span>Incluye ${fN(sg.sinT)} leads que pasaron a gestión por un proceso automático y ningún asesor ha gestionado: para ellos el tiempo se cuenta desde que entraron.</span></div>` : '')
-    : `<div class="card kpi-card" style="grid-column:1/-1"><div class="kpi-sub" style="margin:0">Todavía no se puede calcular: la fecha de la última gestión de cada lead no está en la hoja de datos.</div></div>`);
+    grp(`Gestionados (${fN(gest)})`) +
+    k('En gestión', fN(sg.n), pc(sg.n, gest), 'k-a') +
+    k('Cerrados', fN(desc), pc(desc, gest), '') +
+    k('Pasaron a admisión', fN(T.ad), pc(T.ad, gest), 'k-v') +
+    grp(`En gestión (${fN(sg.n)}): días desde la última gestión`) +
+    (S.tarOk ? tres(sg, 'días', P.sA, P.sR)
+    : `<div class="card kpi-card" style="grid-column:1/-1"><div class="kpi-sub" style="margin:0">Sin dato de la última gestión.</div></div>`);
 }
 function renderFunnel(){
   const g = {}; ETAPAS.forEach(([k]) => g[k] = Z());
@@ -203,21 +202,19 @@ function renderEvo(){
 function renderAdm(f){
   AROWS = ADM.filter(r => pasa(r, f));
   const T = AM(AROWS.reduce(addAdm, AZ())), cer = T.mat + T.des;
-  document.getElementById('adm-note').textContent = `admisiones creadas del ${fDate(f.desde)} al ${fDate(f.hasta)} ${f.hasta.slice(0,4)}`;
-  document.getElementById('adm-lim').textContent = `verde menos de ${P.sA} días · amarillo de ${P.sA} a ${P.sR} · rojo desde ${P.sR}`;
   const k = (l, v, sub, cl) => `<div class="card kpi-card ${cl||''}"><div class="kpi-label">${l}</div><div class="kpi-value">${v}</div>${sub ? `<div class="kpi-sub">${sub}</div>` : ''}</div>`;
-  const grp = (t, s) => `<div class="kpi-grp">${t}<span>${s}</span></div>`;
+  const grp = t => `<div class="kpi-grp">${t}</div>`;
   const pc = (x, tot) => tot ? fP(x / tot) : '—';
   document.getElementById('adm-kpi').innerHTML =
-    grp('1. Total de admisiones', 'admisiones creadas en el rango de fechas') +
+    grp('Total de admisiones') +
     k('Total de admisiones', fN(T.n), '100%') +
     k('Abiertas', fN(T.ab), pc(T.ab, T.n) + ' · inscrito, pendiente info. académica o admitido', 'k-a') +
     k('Cerradas', fN(cer), pc(cer, T.n) + ` · ${fN(T.mat)} matriculadas y ${fN(T.des)} descartadas`, 'k-v') +
-    grp(`2. Abiertas (${fN(T.ab)})`, 'días sin movimiento: desde la última modificación de la admisión') +
+    grp(`Abiertas (${fN(T.ab)}): días sin movimiento`) +
     (S.admOk ? k('<span class="dot d-v"></span>Menos de ' + P.sA + ' días', fN(T.v), pc(T.v, T.act), 'k-v') +
       k('<span class="dot d-a"></span>Entre ' + P.sA + ' y ' + P.sR + ' días', fN(T.a), pc(T.a, T.act), 'k-a') +
       k('<span class="dot d-r"></span>Más de ' + P.sR + ' días', fN(T.r), pc(T.r, T.act), 'k-r')
-    : `<div class="card kpi-card" style="grid-column:1/-1"><div class="kpi-sub" style="margin:0">Todavía no se puede calcular: la hoja de admisiones no trae la hora de modificación. Se llena en la próxima sincronización.</div></div>`);
+    : `<div class="card kpi-card" style="grid-column:1/-1"><div class="kpi-sub" style="margin:0">Sin dato de modificación de las admisiones.</div></div>`);
   // embudo por fase (solo abiertas)
   const g = {}; AFASES.forEach(([x]) => g[x] = AZ());
   AROWS.forEach(r => { if(g[r.fase]) addAdm(g[r.fase], r) });

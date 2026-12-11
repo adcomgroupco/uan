@@ -47,32 +47,32 @@
 <div id="kpi-grid"></div>
 <div class="med-grid" id="med-grid" style="margin-top:var(--space-12)"></div>
 <section class="sec sec-line" id="sec-embudo">
-  <header class="sec-h"><span class="ad-eyebrow">Embudo</span><h2>Cuánto cuesta cada paso.</h2><p class="sec-note">Matrículas contadas en la fecha en que entró el lead.</p></header>
+  <header class="sec-h"><h2>Embudo</h2></header>
 <div class="card funnel" id="funnel"></div>
 </section>
 
 <section class="sec sec-line" id="sec-nivel">
-  <header class="sec-h"><span class="ad-eyebrow">Por nivel</span><h2>Pregrado y posgrado, lado a lado.</h2></header>
+  <header class="sec-h"><h2>Por nivel</h2></header>
 <div class="card tcard"><div class="tscroll"><table><thead id="nivel-head"></thead><tbody id="nivel-body"></tbody></table></div></div>
 </section>
 
 <section class="sec sec-line" id="sec-fuentes">
-  <header class="sec-h"><span class="ad-eyebrow">Pauta y otras fuentes</span><h2>Lo que trae la pauta y lo que no.</h2><p class="sec-note" id="fu-note">leads y matrículas del CRM de todas las fuentes · conversión = matrículas / leads del rango · matrículas por fecha de pago, igual que en el embudo · aplican fechas y nivel (no ciudad, facultad, programa ni medio)</p></header>
+  <header class="sec-h"><h2>Pauta y otras fuentes</h2></header>
 <div class="three-col" id="fuente-cards"></div><div class="charts-2"><div class="card chart-card"><div class="chart-cap"><b>Leads CRM por mes</b><span>apilados por fuente</span></div><div class="chart-wrap"><canvas id="chart-fu" data-label="Leads CRM por mes y fuente, apilados"></canvas></div></div><div class="card chart-card"><div class="chart-cap"><b>Conversión lead → matrícula</b><span>por fuente</span></div><div class="chart-wrap"><canvas id="chart-fu2" data-label="Conversión de lead a matrícula por mes y fuente"></canvas></div></div></div><div class="card tcard"><div class="tscroll"><table><thead id="fu-head"></thead><tbody id="fu-body"></tbody></table></div></div>
 </section>
 
 <section class="sec sec-line" id="sec-medio">
-  <header class="sec-h"><span class="ad-eyebrow">Por medio</span><h2>Cada medio, con su costo.</h2><p class="sec-note">el medio del CRM sale del canal del aspirante</p><div class="sec-tools"><button class="qbtn on" data-mv="niv" onclick="setMedioVista('niv')">Nivel · medio</button><button class="qbtn" data-mv="medio" onclick="setMedioVista('medio')">Solo medio</button></div></header>
+  <header class="sec-h"><h2>Por medio</h2><div class="sec-tools"><button class="qbtn on" data-mv="niv" onclick="setMedioVista('niv')">Nivel · medio</button><button class="qbtn" data-mv="medio" onclick="setMedioVista('medio')">Solo medio</button></div></header>
 <div class="card tcard"><div class="tscroll"><table><thead id="medio-head"></thead><tbody id="medio-body"></tbody></table></div></div>
 </section>
 
 <section class="sec sec-line" id="sec-semana">
-  <header class="sec-h"><span class="ad-eyebrow">Evolución</span><h2>Cómo se mueve en el tiempo.</h2><p class="sec-note" id="semana-note"></p><div class="sec-tools"><button class="qbtn on" data-ev="mes" onclick="setEvo('mes')">Mes a mes</button><button class="qbtn" data-ev="sem" onclick="setEvo('sem')">Semana a semana</button></div></header>
+  <header class="sec-h"><h2>Evolución</h2><div class="sec-tools"><button class="qbtn on" data-ev="mes" onclick="setEvo('mes')">Mes a mes</button><button class="qbtn" data-ev="sem" onclick="setEvo('sem')">Semana a semana</button></div></header>
 <div class="charts-3"><div class="card chart-card"><div class="chart-cap"><b>Inversión</b></div><div class="chart-wrap"><canvas id="chart-inv" data-label="Inversión por periodo"></canvas></div></div><div class="card chart-card"><div class="chart-cap"><b>Leads</b><span>plataforma y CRM</span></div><div class="chart-wrap"><canvas id="chart-sem" data-label="Leads de plataforma y CRM por periodo"></canvas></div></div><div class="card chart-card"><div class="chart-cap"><b>Matrículas</b></div><div class="chart-wrap"><canvas id="chart-mat" data-label="Matrículas por periodo"></canvas></div></div></div><div class="card tcard"><div class="tscroll"><table><thead id="sem-head"></thead><tbody id="sem-body"></tbody></table></div></div>
 </section>
 
 <section class="sec sec-line" id="sec-detalle">
-  <header class="sec-h"><span class="ad-eyebrow">Programas</span><h2>De la ciudad al programa.</h2></header>
+  <header class="sec-h"><h2>Ciudad, facultad y programa</h2></header>
 <div class="card tcard"><div class="tbar"><button class="tbtn" onclick="expandAll(true)">Expandir todo</button><button class="tbtn" onclick="expandAll(false)">Contraer</button><span class="sec-note" id="nac-note"></span><span class="sp"></span><input type="search" id="q" aria-label="Buscar programa, ciudad o facultad" placeholder="Buscar programa, ciudad o facultad" oninput="renderDetalle()" style="width:260px"></div><div class="tscroll"><table><thead id="det-head"></thead><tbody id="det-body"></tbody></table></div><details class="notas"><summary>Cómo se calcula</summary><div class="foot-note">
         <b>Leads CRM</b>: posibles aspirantes con fuente "Digital - Pauta", por fecha de creación. <b>Admisiones</b>: las que vienen de un lead de pauta, en la fecha del lead. <b>Matrículas</b>: matriculados con fuente "Digital - Pauta" en CRM_ADMISIONES, en la fecha de pago (Fecha de cierre).
         <b>CRM Meta, CRM Google…</b>: leads CRM de cada medio (las campañas generales no se reparten aquí). <b>Lead → mat.</b>: matrículas sobre leads CRM. <b>Metas</b>: solo las del periodo 2027-1. Con el botón "Meta 2027-1" encendido se toma la meta total del periodo; apagado, la parte proporcional a los días del rango. En los dos casos lo logrado (inversión, leads, matrículas) se cuenta por las fechas elegidas. <b>CRM vs plat.</b>: diferencia entre leads CRM y leads que reporta la plataforma. <b>Evolución, metas mensuales</b>: salen de MENSUAL (curva mensual del forecast por nivel); <b>Ejec. ppto</b> = inversión / ppto meta y <b>Cumpl. leads</b> = leads CRM / meta leads. Con el botón de meta encendido, en la vista mes a mes se toma el mes completo; apagado, la parte de los días del rango. Solo aplican sin filtro de medio, ciudad, facultad o programa.
@@ -80,7 +80,7 @@
       </div></details></div>
 </section>
 
-<footer class="pie"><span>&nbsp;</span><span>Adcom · Brand Group</span></footer>
+<footer class="pie"><span></span><span>Adcom · Brand Group</span></footer>
 </main>
 </div>
 </div>

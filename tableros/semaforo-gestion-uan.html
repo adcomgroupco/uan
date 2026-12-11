@@ -91,68 +91,67 @@ td .stack { display: inline-flex; vertical-align: middle; width: 120px; }
 </div></header>
 <main class="in">
 <section class="hero" id="sec-kpi"><p class="lead"><span id="rango-note"></span></p></section>
-<p class="leyenda"><span class="dot d-v"></span>verde = dentro del tiempo · <span class="dot d-a"></span>amarillo = cerca del límite · <span class="dot d-r"></span>rojo = ya pasó el límite, hay que llamarlo ya</p>
+<p class="leyenda"><span class="dot d-v"></span>Dentro del tiempo &nbsp; <span class="dot d-a"></span>Cerca del límite &nbsp; <span class="dot d-r"></span>Pasó el límite</p>
 <div class="kpi-grid" id="kpi-grid"></div>
 
 <section class="sec sec-line" id="sec-par">
-  <header class="sec-h"><span class="ad-eyebrow">Parámetros</span><h2>Los tiempos del semáforo.</h2><p class="sec-note">Se ajustan cuando la UAN envíe los tiempos definitivos.</p></header>
+  <header class="sec-h"><h2>Parámetros</h2></header>
 <div class="card par">
       <div>
-        <h4>Primer contacto <span class="tag-prov">Provisional</span><span class="sec-note">Leads en "Por gestionar": horas desde que llegó el lead</span></h4>
+        <h4>Primer contacto (horas) <span class="tag-prov">Provisional</span></h4>
         <div class="pr"><span class="dot d-v"></span>Verde: menos de <b id="lbl-nA"></b> h</div>
         <div class="pr"><span class="dot d-a"></span>Amarillo: desde <input type="number" id="p-nA" min="1" step="1" aria-label="Horas para amarillo" onchange="onPar(this)"> h</div>
         <div class="pr"><span class="dot d-r"></span>Rojo: desde <input type="number" id="p-nR" min="1" step="1" aria-label="Horas para rojo" onchange="onPar(this)"> h</div>
       </div>
       <div>
-        <h4>Seguimiento <span class="tag-prov">Provisional</span><span class="sec-note">Intentos de contacto, volver a contactar e interesados: días desde la última gestión</span></h4>
+        <h4>Seguimiento (días) <span class="tag-prov">Provisional</span></h4>
         <div class="pr"><span class="dot d-v"></span>Verde: menos de <b id="lbl-sA"></b> días</div>
         <div class="pr"><span class="dot d-a"></span>Amarillo: desde <input type="number" id="p-sA" min="1" step="1" aria-label="Días para amarillo" onchange="onPar(this)"> días</div>
         <div class="pr"><span class="dot d-r"></span>Rojo: desde <input type="number" id="p-sR" min="1" step="1" aria-label="Días para rojo" onchange="onPar(this)"> días</div>
       </div>
-      <div class="pnote">Los cambios aplican solo en este navegador y no modifican el CRM. <a href="#" onclick="resetPar();return false">Volver a los valores por defecto</a>.</div>
+      <div class="pnote"><a href="#" onclick="resetPar();return false">Volver a los valores por defecto</a></div>
     </div>
 </section>
 
 <section class="sec sec-line" id="sec-embudo">
-  <header class="sec-h"><span class="ad-eyebrow">Embudo por estado</span><h2>Dónde se quedan los leads.</h2><p class="sec-note">Leads abiertos (por gestionar y en gestión) según su estado actual. No incluye cerrados ni admisiones.</p></header>
+  <header class="sec-h"><h2>Embudo por estado</h2></header>
 <div class="card sfun" id="sfun"></div>
 </section>
 
 <section class="sec sec-line" id="sec-sede">
-  <header class="sec-h"><span class="ad-eyebrow">Por sede</span><h2>Cada sede, facultad y programa.</h2><p class="sec-note">Ordenado por leads en rojo. Clic en una sede para abrir facultades y programas.</p></header>
+  <header class="sec-h"><h2>Sede, facultad y programa</h2></header>
 <div class="card tcard"><div class="tbar"><button class="tbtn" onclick="expandAll('sede',true)">Expandir todo</button><button class="tbtn" onclick="expandAll('sede',false)">Contraer</button><span class="sp"></span><input type="search" id="q-sede" aria-label="Buscar sede, facultad o programa" placeholder="Buscar sede, facultad o programa" oninput="renderTree('sede')" style="width:260px"></div><div class="tscroll"><table><thead id="sede-head"></thead><tbody id="sede-body"></tbody></table></div></div>
 </section>
 
 <section class="sec sec-line" id="sec-resp">
-  <header class="sec-h"><span class="ad-eyebrow">Por responsable</span><h2>Cada asesor, con su semáforo.</h2><p class="sec-note">Responsable = propietario del lead en el CRM. Se abre por programa.</p></header>
+  <header class="sec-h"><h2>Por responsable</h2></header>
 <div class="card tcard"><div class="tbar"><button class="tbtn" onclick="expandAll('own',true)">Expandir todo</button><button class="tbtn" onclick="expandAll('own',false)">Contraer</button><span class="sp"></span><input type="search" id="q-own" aria-label="Buscar responsable o programa" placeholder="Buscar responsable o programa" oninput="renderTree('own')" style="width:260px"></div><div class="tscroll"><table><thead id="own-head"></thead><tbody id="own-body"></tbody></table></div></div>
 </section>
 
 <section class="sec sec-line" id="sec-evo">
-  <header class="sec-h"><span class="ad-eyebrow">Evolución semanal</span><h2>Cómo cambia semana a semana.</h2><p class="sec-note">Por semana de llegada del lead (lunes a domingo).</p></header>
+  <header class="sec-h"><h2>Evolución semanal</h2></header>
 <div class="charts-2"><div class="card chart-card"><div class="chart-cap"><b>Leads por estado del semáforo</b></div><div class="chart-wrap"><canvas id="chart-evo" data-label="Leads por semana y estado del semáforo"></canvas></div></div><div class="card chart-card" id="chart-evo2-card"><div class="chart-cap"><b>Primer contacto en 24 h o menos</b><span>% de los leads</span></div><div class="chart-wrap"><canvas id="chart-evo2" data-label="Porcentaje de leads con primer contacto en 24 horas o menos por semana"></canvas></div></div></div>
 <div class="card tcard"><div class="tscroll"><table><thead id="evo-head"></thead><tbody id="evo-body"></tbody></table></div></div>
 </section>
 
 <section class="sec sec-line" id="sec-nota">
-  <header class="sec-h"><span class="ad-eyebrow">Cómo se calcula</span><h2>De dónde sale cada número.</h2></header>
-<div class="card tcard"><div class="foot-note" style="border-top:0">
+  <header class="sec-h"><h2>Cómo se calcula</h2></header>
+<div class="card tcard"><details class="notas"><summary>Ver criterios</summary><div class="foot-note">
       <b>Fuente</b>: CRM de la UAN (Posibles Aspirantes no convertidos), sincronizado a la hoja "[UAN] Fuente de datos". El rango filtra por fecha de creación del lead.
       <b>En gestión</b>: leads en Por gestionar, Seguimiento (1er a 5to intento) y Contactado (volver a contactar e interesado). Próxima oportunidad y Descartado quedan fuera del semáforo.
       <b>Por gestionar</b>: el tiempo se cuenta desde que llegó el lead. <b>En gestión</b>: desde el último cambio de "Detalle de estado" (1er intento, 2do intento, interesado…) hecho por un asesor con perfil Comercial, según el historial del CRM en Zoho Analytics. Los cambios hechos por administradores o procesos automáticos no cuentan como gestión; si un lead en gestión solo tiene esos, su tiempo se cuenta desde que entró. Una llamada que no cambia el detalle de estado no queda en el historial. No se usa la hora de modificación del registro porque cambia con correos automáticos, chatbot, llamadas de IA y actualizaciones masivas. <b>Días a 1ra gestión</b>: promedio de días entre el ingreso del lead y el primer cambio hecho por un asesor. <b>1er contacto ≤ 24 h</b>: de los leads con más de 24 h de creados, qué parte tuvo esa primera gestión en las primeras 24 h.
       <b>Admisiones</b>: leads del rango que ya se convirtieron en admisión. No se descargan datos personales: solo el ID del registro, fechas, estado, sede, programa y responsable.
-    </div></div>
+    </div></details></div>
 </section>
 
 <section class="sec sec-line" id="sec-adm">
-  <header class="sec-h"><span class="ad-eyebrow">Admisiones</span><h2>Admisiones abiertas, al día.</h2><p class="sec-note" id="adm-note"></p></header>
-<p class="leyenda">Mismos filtros de arriba. El semáforo cuenta los días desde la <b>última modificación</b> de la admisión, con los mismos tiempos del seguimiento de leads (<span id="adm-lim"></span>).</p>
+  <header class="sec-h"><h2>Admisiones</h2></header>
 <div class="kpi-grid" id="adm-kpi"></div>
-<h3 class="sub-h" style="font-family:var(--font-display);font-weight:400;font-size:20px;letter-spacing:-0.02em;margin:var(--space-8) 0 var(--space-2)">Embudo por fase</h3><p class="sec-note" style="margin-bottom:var(--space-4)">Admisiones abiertas según su fase actual. No incluye matriculadas ni descartadas.</p>
+<h3 class="sub-h" style="font-family:var(--font-display);font-weight:400;font-size:20px;letter-spacing:-0.02em;margin:var(--space-8) 0 var(--space-2)">Embudo por fase</h3>
 <div class="card sfun" id="adm-fun"></div>
-<h3 class="sub-h" style="font-family:var(--font-display);font-weight:400;font-size:20px;letter-spacing:-0.02em;margin:var(--space-8) 0 var(--space-2)">Por sede, facultad y programa</h3><p class="sec-note" style="margin-bottom:var(--space-4)">Ordenado por admisiones en rojo. Clic en una sede para abrir facultades y programas.</p>
+<h3 class="sub-h" style="font-family:var(--font-display);font-weight:400;font-size:20px;letter-spacing:-0.02em;margin:var(--space-8) 0 var(--space-2)">Sede, facultad y programa</h3>
 <div class="card tcard"><div class="tbar"><button class="tbtn" onclick="admExpand('sede',true)">Expandir todo</button><button class="tbtn" onclick="admExpand('sede',false)">Contraer</button><span class="sp"></span><input type="search" id="q-asede" aria-label="Buscar sede, facultad o programa" placeholder="Buscar sede, facultad o programa" oninput="admTree('sede')" style="width:260px"></div><div class="tscroll"><table><thead id="asede-head"></thead><tbody id="asede-body"></tbody></table></div></div>
-<h3 class="sub-h" style="font-family:var(--font-display);font-weight:400;font-size:20px;letter-spacing:-0.02em;margin:var(--space-8) 0 var(--space-2)">Por responsable</h3><p class="sec-note" style="margin-bottom:var(--space-4)">Responsable = propietario de la admisión en el CRM. Se abre por programa.</p>
+<h3 class="sub-h" style="font-family:var(--font-display);font-weight:400;font-size:20px;letter-spacing:-0.02em;margin:var(--space-8) 0 var(--space-2)">Por responsable</h3>
 <div class="card tcard"><div class="tbar"><button class="tbtn" onclick="admExpand('own',true)">Expandir todo</button><button class="tbtn" onclick="admExpand('own',false)">Contraer</button><span class="sp"></span><input type="search" id="q-aown" aria-label="Buscar responsable o programa" placeholder="Buscar responsable o programa" oninput="admTree('own')" style="width:260px"></div><div class="tscroll"><table><thead id="aown-head"></thead><tbody id="aown-body"></tbody></table></div><details class="notas"><summary>Cómo se calcula</summary><div class="foot-note">
       <b>Admisiones</b>: registros del módulo Admisiones del CRM creados en el rango de fechas. <b>Abiertas</b>: Inscrito, Pendiente información académica y Admitido. <b>Cerradas</b>: Matriculado y Descartado (quedan fuera del semáforo).
       <b>Días sin movimiento</b>: días desde la última modificación del registro. Cuenta cualquier cambio: lo que hace el asesor, pero también un pago, un documento o un proceso automático; mide que la admisión no está quieta, no necesariamente que el asesor la gestionó. Se cambiará por la fecha del último resultado de seguimiento cuando ese dato exista en el CRM.
@@ -160,7 +159,7 @@ td .stack { display: inline-flex; vertical-align: middle; width: 120px; }
     </div></details></div>
 </section>
 
-<footer class="pie"><span>Fuente: CRM de la UAN (Zoho) sincronizado a la hoja de datos.</span><span>Adcom · Brand Group</span></footer>
+<footer class="pie"><span></span><span>Adcom · Brand Group</span></footer>
 </main>
 </div>
 </div>

@@ -24,7 +24,7 @@
   <div class="rail-client"><small>Cliente</small><strong>Universidad Antonio Nariño</strong></div>
   <nav class="rail-pages" aria-label="Tableros de UAN"><small>Tableros</small><a href="resumen-uan.html" aria-current="page">Resumen</a><a href="tablero-uan.html" data-pg="p">Pauta</a><a href="semaforo-gestion-uan.html" data-pg="s">Gestión comercial</a></nav>
   <nav class="rail-nav"><small>En esta página</small>
-    <a href="#sec-kpi">Cómo vamos</a><a href="#sec-embudo">Del lead a la matrícula</a><a href="#sec-gestion">Gestión comercial</a><a href="#sec-nivel">Pregrado y posgrado</a><a href="#sec-fuentes">Pauta y otras fuentes</a><a href="#sec-semana">Semana a semana</a></nav>
+    <a href="#sec-fuentes">Leads y matrículas por fuente</a><a href="#sec-pauta">Pauta</a><a href="#sec-embudo">Embudo de pauta</a><a href="#sec-gestion">Gestión comercial</a><a href="#sec-nivel">Por nivel</a><a href="#sec-mes">Por mes</a><a href="#sec-meta">Ejecución vs meta</a></nav>
   <div class="rail-foot">Datos cargados: <span id="last-upd-side">—</span><button class="tbtn" onclick="location.reload()">Actualizar datos</button></div>
 </aside>
 <div class="col">
@@ -39,36 +39,45 @@
     <button class="btn-reset" onclick="resetFilters()">Limpiar filtros</button></div>
 </div></header>
 <main class="in">
-<section class="hero" id="sec-kpi"><p class="lead"><span id="rango-note"></span></p></section>
+<section class="hero"><p class="lead"><span id="rango-note"></span></p></section>
+
+<section class="sec sec-line" id="sec-fuentes" style="margin-top:0">
+  <header class="sec-h"><h2>Leads y matrículas por fuente</h2></header>
+<div class="three-col" id="fuente-cards"></div>
+</section>
+
+<section class="sec sec-line" id="sec-pauta">
+  <header class="sec-h"><h2>Pauta</h2><a class="ver" id="ver-pauta" href="tablero-uan.html">Ver detalle ›</a></header>
 <div id="kpi-grid"></div>
-<p style="margin:var(--space-4) 0 0"><a class="ver" id="ver-pauta" href="tablero-uan.html">Ver pauta en detalle ›</a></p>
+</section>
 
 <section class="sec sec-line" id="sec-embudo">
-  <header class="sec-h"><span class="ad-eyebrow">Embudo</span><h2>Del lead a la matrícula.</h2><p class="sec-note">Cuánto cuesta cada paso, contra el costo meta cuando existe.</p></header>
+  <header class="sec-h"><h2>Embudo de pauta</h2></header>
 <div class="card funnel" id="funnel"></div>
 </section>
 
 <section class="sec sec-line" id="sec-gestion">
-  <header class="sec-h"><span class="ad-eyebrow">Gestión comercial</span><h2>Qué tan al día va la gestión.</h2><p class="sec-note" id="gest-note"></p><a class="ver" id="ver-sem" href="semaforo-gestion-uan.html">Ver gestión en detalle ›</a></header>
+  <header class="sec-h"><h2>Gestión comercial</h2><a class="ver" id="ver-sem" href="semaforo-gestion-uan.html">Ver detalle ›</a></header>
+<p class="leyenda-sem"><span><span class="dot d-v"></span>Dentro del tiempo</span><span><span class="dot d-a"></span>Cerca del límite</span><span><span class="dot d-r"></span>Pasó el límite</span></p>
 <div class="gest" id="gest"></div>
 </section>
 
 <section class="sec sec-line" id="sec-nivel">
-  <header class="sec-h"><span class="ad-eyebrow">Por nivel</span><h2>Pregrado y posgrado, lado a lado.</h2></header>
+  <header class="sec-h"><h2>Por nivel</h2></header>
 <div class="card tcard"><div class="tscroll"><table><thead id="nivel-head"></thead><tbody id="nivel-body"></tbody></table></div></div>
 </section>
 
-<section class="sec sec-line" id="sec-fuentes">
-  <header class="sec-h"><span class="ad-eyebrow">Pauta y otras fuentes</span><h2>Lo que trae la pauta y lo que no.</h2><p class="sec-note">Leads y matrículas del CRM de todas las fuentes. Conversión = matrículas / leads del rango; las matrículas por fecha de pago. Aplican fechas y nivel.</p></header>
-<div class="three-col" id="fuente-cards"></div>
+<section class="sec sec-line" id="sec-mes">
+  <header class="sec-h"><h2>Por mes</h2></header>
+<div class="charts-3"><div class="card chart-card"><div class="chart-cap"><b>Leads CRM</b><span>por fuente</span></div><div class="chart-wrap"><canvas id="chart-fu-l" data-label="Leads CRM por mes y fuente, apilados"></canvas></div></div><div class="card chart-card"><div class="chart-cap"><b>Matrículas</b><span>por fuente</span></div><div class="chart-wrap"><canvas id="chart-fu-m" data-label="Matrículas por mes y fuente, apiladas"></canvas></div></div><div class="card chart-card"><div class="chart-cap"><b>Inversión en pauta</b></div><div class="chart-wrap"><canvas id="chart-inv-m" data-label="Inversión en pauta por mes"></canvas></div></div></div>
 </section>
 
-<section class="sec sec-line" id="sec-semana">
-  <header class="sec-h"><span class="ad-eyebrow">Evolución</span><h2>Semana a semana.</h2><p class="sec-note">Por semana, de lunes a domingo, dentro del rango elegido.</p></header>
-<div class="charts-3"><div class="card chart-card"><div class="chart-cap"><b>Inversión</b></div><div class="chart-wrap"><canvas id="chart-inv" data-label="Inversión por semana"></canvas></div></div><div class="card chart-card"><div class="chart-cap"><b>Leads CRM</b></div><div class="chart-wrap"><canvas id="chart-lead" data-label="Leads CRM por semana"></canvas></div></div><div class="card chart-card"><div class="chart-cap"><b>Matrículas</b></div><div class="chart-wrap"><canvas id="chart-mat" data-label="Matrículas por semana"></canvas></div></div></div>
+<section class="sec sec-line" id="sec-meta">
+  <header class="sec-h"><h2>Ejecución vs meta</h2></header>
+<div class="charts-3"><div class="card chart-card"><div class="chart-cap"><b>Inversión</b><span>por semana</span></div><div class="chart-wrap"><canvas id="chart-m-inv" data-label="Inversión por semana contra la meta"></canvas></div></div><div class="card chart-card"><div class="chart-cap"><b>Leads CRM de pauta</b><span>por semana</span></div><div class="chart-wrap"><canvas id="chart-m-lead" data-label="Leads CRM de pauta por semana contra la meta"></canvas></div></div><div class="card chart-card"><div class="chart-cap"><b>Matrículas de pauta</b><span>por semana</span></div><div class="chart-wrap"><canvas id="chart-m-mat" data-label="Matrículas de pauta por semana contra la meta"></canvas></div></div></div>
 </section>
 
-<footer class="pie"><span>Todo sale de la hoja de datos de UAN. El detalle está en Pauta y en Gestión comercial.</span><span>Adcom · Brand Group</span></footer>
+<footer class="pie"><span>&nbsp;</span><span>Adcom · Brand Group</span></footer>
 </main>
 </div>
 </div>

@@ -22,3 +22,16 @@
 .gest .linea b { color: var(--sumi); font-weight: 500; font-variant-numeric: tabular-nums; }
 .gest .grande { font-family: var(--font-display); font-weight: 300; font-size: 44px; letter-spacing: -0.04em; line-height: 1.05; margin: 14px 0 12px; font-variant-numeric: tabular-nums; }
 @media (max-width: 900px) { .gest { grid-template-columns: 1fr; } }
+/* fuentes del CRM: pauta, orgánico y otras */
+.stack.fu { height: 14px; margin: 14px 0 6px; }
+.stack.fu i.p { background: var(--sumi); } .stack.fu i.o { background: var(--s-organico); } .stack.fu i.x { background: var(--piedra-borde); }
+.fu-card { padding: 24px; }
+.fu-card .stat-l { font-size: 14px; color: var(--tinta-secundaria); }
+.fu-card .stat-n { font-family: var(--font-display); font-weight: 300; font-size: 44px; letter-spacing: -0.04em; line-height: 1.05; margin: 8px 0 0; font-variant-numeric: tabular-nums; }
+.fu-card .fu-row { display: flex; align-items: center; gap: 10px; padding: 11px 0; border-top: 1px solid var(--piedra); font-size: 14px; color: var(--tinta-secundaria); font-variant-numeric: tabular-nums; }
+.fu-card .fu-row:first-of-type { margin-top: 12px; }
+.fu-card .fu-row b { margin-left: auto; font-weight: 500; color: var(--sumi); }
+.fu-card .fu-row span.pc { min-width: 52px; text-align: right; }
+.sq { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+.sq.p { background: var(--sumi); } .sq.o { background: var(--s-organico); } .sq.x { background: var(--piedra-borde); }
+.leyenda-sem { display: flex; gap: 18px; flex-wrap: wrap; font-size: 14px; color: var(--tinta-secundaria); margin: 0 0 var(--space-4); }

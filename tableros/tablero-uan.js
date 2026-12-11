@@ -188,8 +188,6 @@ function renderSemana(f){
     if(mes) a = k + '-01';
     if(!(mes && opt.metaTotal)) { if(f.desde > a) a = f.desde; if(f.hasta < b) b = f.hasta }
     Object.assign(g[k], metaMensual(a, b, f.niv)) });
-  document.getElementById('semana-note').textContent = [(f.fac || f.prog) ? 'con filtro de facultad o programa la inversión es solo la directa del programa' : (mes ? 'por mes calendario' : 'semanas de lunes a domingo'),
-    conMeta ? (mes && opt.metaTotal ? 'meta del mes completo' : 'meta mensual proporcional a los días del rango') : 'metas mensuales solo sin filtro de medio, ciudad, facultad o programa'].join(' · ');
   const lab = k => mes ? MESES[+k.slice(5,7)].replace(/^./, c => c.toUpperCase()) + ' ' + k.slice(0,4) : `${fDate(k)} – ${fDate(addDays(k, 6))}`;
   const cols = COLS_BASE.concat(COLS_MES);
   document.getElementById('sem-head').innerHTML = head(mes ? 'Mes' : 'Semana', cols, false);
